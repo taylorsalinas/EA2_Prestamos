@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SISE Equipos</title><style>
+body{font:17px system-ui;background:#f2f4f8;color:#152d47;max-width:850px;margin:40px auto;padding:20px}
+section{background:white;border-radius:14px;padding:26px;margin:18px 0}input,button{font:inherit;padding:10px;margin:6px;border:1px solid #b0b7c4;border-radius:6px}button{background:#2b0aff;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf0f7;padding:18px}
+</style><h1>SISE Equipos</h1><p>Préstamos académicos de equipos. Usa datos ficticios.</p>
+<section><h2>Registrar préstamo</h2><form id="form"><input id="id" placeholder="ID: PRE-001" required maxlength="40"><input id="equipo" placeholder="Equipo" required maxlength="80"><input id="responsable" placeholder="Responsable ficticio" required maxlength="80"><input id="dias" type="number" min="1" max="7" value="2" required><button>Registrar</button></form></section>
+<section><h2>Consultar</h2><input id="consulta" placeholder="ID del préstamo"><button id="buscar">Buscar</button><button id="salud">Estado API</button><pre id="salida" aria-live="polite">Listo para conectar.</pre></section>
+<script>
+const el=id=>document.getElementById(id);
+async function call(path,options={}){try{const r=await fetch('/api'+path,options);el('salida').textContent='HTTP '+r.status+'\n'+await r.text()}catch(e){el('salida').textContent='Error de conexión: '+e.message}}
+el('form').onsubmit=e=>{e.preventDefault();call('/prestamos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:el('id').value,equipo:el('equipo').value,responsable:el('responsable').value,dias:Number(el('dias').value)})})};
+el('buscar').onclick=()=>call('/prestamos/'+encodeURIComponent(el('consulta').value));el('salud').onclick=()=>call('/health');
+</script></html>

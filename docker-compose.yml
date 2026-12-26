@@ -1,0 +1,37 @@
+name: ea2
+
+services:
+  floci:
+    image: ${FLOCI_IMAGE:-floci/floci:latest}
+    # root y el socket de Docker: Floci ejecuta cada Lambda en un contenedor real.
+    user: root
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      FLOCI_HOSTNAME: floci
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+      FLOCI_SERVICES_LAMBDA_DOCKER_NETWORK: ea2-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-data:/app/data
+    networks: [ea2-net]
+
+  frontend:
+    build:
+      context: ./frontend
+    image: sise-frontend:${GIT_SHA:-local}
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      API_BASE_URL: ${API_BASE_URL:-}
+    depends_on: [floci]
+    networks: [ea2-net]
+
+networks:
+  ea2-net:
+    name: ea2-net
+
+volumes:
+  floci-data:
