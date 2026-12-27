@@ -16,7 +16,7 @@ class Tests(unittest.TestCase):
     def tearDown(self):self.p.stop()
     def request(self,m,p,b=None):return app.handler({'httpMethod':m,'path':p,'body':json.dumps(b) if b is not None else None},None)
     def item(self):return {'id':'PRE-1','equipo':'Tablet','responsable':'Alumno demo','dias':2}
-    def test_health(self):self.assertEqual(self.request('GET','/health')['statusCode'],201)
+    def test_health(self):self.assertEqual(self.request('GET','/health')['statusCode'],200)
     def test_create(self):self.assertEqual(self.request('POST','/prestamos',self.item())['statusCode'],201);self.assertEqual(self.store.data['PRE-1']['dias'],2)
     def test_get(self):self.request('POST','/prestamos',self.item());self.assertEqual(json.loads(self.request('GET','/prestamos/PRE-1')['body']),self.item())
     def test_duplicate_preserves(self):
